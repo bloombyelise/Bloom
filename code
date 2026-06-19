@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom by Elise</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --champagne:#FBF4EB; --milk:#F2E0D2; --cream:#E2C5AE;
+  --blush:#FBD9E5; --quartz:#F9CBD6; --blossom:#F2AFBC;
+  --pinky:#E5ACBF; --misty:#FAD6D3; --tickle:#F283AF;
+  --raspberry:#C43670; --azalea:#EF6AB3; --salmon:#F28AA1;
+  --sunset:#F3CC97; --wheat:#F6DFB3; --strass:#F2E6B8;
+  --bg:#FBF4EB; --surface:#FFFFFF; --accent:#C43670; --accent2:#EF6AB3;
+  --text:#2A1520; --text-mid:#7A4560; --text-soft:#B08095; --border:#F2AFBC;
+  --r:16px; --rs:8px;
+  --shadow:0 4px 28px rgba(196,54,112,0.10);
+  --shadow-lg:0 12px 48px rgba(196,54,112,0.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+/* HAMBURGER */
+.hamburger-btn{position:fixed;top:20px;right:24px;z-index:1000;width:48px;height:48px;background:var(--surface);border:1.5px solid var(--blossom);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:var(--shadow);transition:all 0.25s;}
+.hamburger-btn:hover{background:var(--blush);border-color:var(--accent);}
+.hamburger-btn span{display:block;width:20px;height:1.5px;background:var(--accent);transition:all 0.3s;border-radius:2px;}
+.hamburger-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hamburger-btn.open span:nth-child(2){opacity:0;}
+.hamburger-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+
+/* DRAWER */
+.drawer-overlay{position:fixed;inset:0;z-index:900;background:rgba(42,21,32,0.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.drawer-overlay.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;top:0;right:-340px;bottom:0;z-index:950;width:320px;background:var(--surface);box-shadow:-8px 0 48px rgba(196,54,112,0.18);transition:right 0.35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto;}
+.drawer.open{right:0;}
+.drawer-header{padding:2rem 1.5rem 1.2rem;border-bottom:1px solid var(--blush);text-align:center;}
+.drawer-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-style:italic;font-weight:400;color:var(--accent);}
+.drawer-tagline{font-size:0.7rem;color:var(--text-soft);margin-top:0.3rem;letter-spacing:0.08em;text-transform:uppercase;}
+.drawer-nav{padding:1rem 0;flex:1;}
+.drawer-nav a{display:flex;align-items:center;gap:0.9rem;padding:0.85rem 1.5rem;font-size:0.92rem;font-weight:500;color:var(--text-mid);text-decoration:none;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:all 0.18s;position:relative;}
+.drawer-nav a:hover,.drawer-nav a.active{background:var(--blush);color:var(--accent);}
+.drawer-nav a.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 2px 2px 0;}
+.drawer-divider{height:1px;background:var(--blush);margin:0.5rem 1.5rem;}
+.drawer-footer{padding:1.2rem 1.5rem;border-top:1px solid var(--blush);}
+.drawer-footer-link{font-size:0.78rem;color:var(--text-soft);cursor:pointer;text-decoration:none;background:none;border:none;font-family:inherit;text-align:left;padding:0.25rem 0;display:block;transition:color 0.18s;}
+.drawer-footer-link:hover{color:var(--accent);}
+.drawer-contact{font-size:0.75rem;color:var(--text-soft);margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid var(--blush);}
+.drawer-contact a{color:var(--accent);text-decoration:none;}
+
+/* PAGES */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 2rem;background:linear-gradient(160deg,var(--champagne) 0%,var(--blush) 50%,var(--milk) 100%);position:relative;overflow:hidden;}
+.hero-stripe{position:absolute;top:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--raspberry) 0,var(--raspberry) 18px,var(--azalea) 18px,var(--azalea) 36px,var(--blossom) 36px,var(--blossom) 54px,var(--quartz) 54px,var(--quartz) 72px,var(--wheat) 72px,var(--wheat) 90px);}
+.aura-orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(60px);animation:drift 8s ease-in-out infinite alternate;}
+.aura-1{width:400px;height:400px;background:radial-gradient(circle,rgba(242,131,175,0.25),transparent);top:-100px;left:-100px;}
+.aura-2{width:350px;height:350px;background:radial-gradient(circle,rgba(249,203,214,0.3),transparent);bottom:-80px;right:-80px;animation-delay:-3s;}
+.aura-3{width:300px;height:300px;background:radial-gradient(circle,rgba(243,204,151,0.2),transparent);top:40%;left:60%;animation-delay:-5s;}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(30px,20px) scale(1.1);}}
+.hero-deco{position:absolute;opacity:0.35;animation:spin-slow 20s linear infinite;}
+.hero-deco.a{top:2rem;left:2rem;font-size:1.8rem;}
+.hero-deco.b{top:2.5rem;right:5rem;font-size:1.2rem;animation-direction:reverse;animation-duration:15s;}
+@keyframes spin-slow{to{transform:rotate(360deg);}}
+.hero-logo-box{background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);border:1px solid rgba(242,175,188,0.5);border-radius:24px;padding:2.5rem 3.5rem;box-shadow:var(--shadow-lg);margin-bottom:2rem;position:relative;animation:fadeUp 0.8s ease both;}
+.hero-logo-box::before{content:'✦';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:white;color:var(--accent);font-size:1rem;padding:0 0.5rem;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.hero-brand{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,7vw,5rem);font-style:italic;font-weight:300;color:var(--accent);letter-spacing:0.03em;line-height:1;}
+.hero-tagline{font-size:clamp(0.75rem,2vw,0.9rem);color:var(--text-mid);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.6rem;font-weight:300;}
+.hero-welcome{max-width:680px;background:rgba(255,255,255,0.6);backdrop-filter:blur(16px);border:1px solid var(--blossom);border-radius:20px;padding:2rem 2.5rem;text-align:left;animation:fadeUp 0.8s 0.2s ease both;box-shadow:var(--shadow);}
+.hero-welcome p{font-size:0.93rem;line-height:1.85;color:var(--text-mid);margin-bottom:1rem;}
+.hero-welcome p:last-child{margin-bottom:0;}
+.hero-welcome strong{color:var(--accent);font-weight:600;}
+.scroll-hint{margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:0.4rem;color:var(--text-soft);font-size:0.75rem;letter-spacing:0.1em;animation:fadeUp 0.8s 0.5s ease both;}
+.scroll-hint-dot{width:1px;height:32px;background:linear-gradient(to bottom,var(--blossom),transparent);animation:pulse-line 2s ease-in-out infinite;}
+@keyframes pulse-line{0%,100%{opacity:0.4;}50%{opacity:1;}}
+
+/* SECTION STYLES */
+.section-eyebrow{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:1rem;}
+.section-eyebrow::before,.section-eyebrow::after{content:'✦';opacity:0.5;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:400;font-style:italic;color:var(--text);margin-bottom:3rem;line-height:1.2;}
+
+/* CATS */
+.cats-section{padding:5rem 2rem;background:linear-gradient(135deg,var(--champagne),var(--milk));}
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;max-width:1000px;margin:0 auto;}
+.cat-card{background:rgba(255,255,255,0.8);backdrop-filter:blur(10px);border:1px solid var(--blossom);border-radius:16px;padding:1.5rem;transition:all 0.2s;cursor:pointer;}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent);}
+.cat-header{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;}
+.cat-num{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--azalea));color:white;font-size:0.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cat-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:var(--text);font-weight:500;}
+.cat-subs{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.cat-sub{font-size:0.72rem;padding:0.2rem 0.65rem;border-radius:50px;background:var(--blush);color:var(--accent);font-weight:500;}
+
+/* VALEURS */
+.valeurs-section{background:var(--surface);padding:5rem 2rem;text-align:center;position:relative;}
+.valeurs-section::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--quartz) 0,var(--quartz) 20px,var(--wheat) 20px,var(--wheat) 40px);}
+.valeurs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;max-width:900px;margin:0 auto;}
+.valeur-card{background:var(--champagne);border:1px solid var(--blossom);border-radius:20px;padding:2rem 1.5rem;transition:transform 0.2s,box-shadow 0.2s;}
+.valeur-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);}
+.valeur-icon{font-size:2.2rem;margin-bottom:1rem;}
+.valeur-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--accent);margin-bottom:0.5rem;}
+.valeur-text{font-size:0.83rem;color:var(--text-mid);line-height:1.65;}
+
+/* PAGE HEADER */
+.page-header{background:linear-gradient(135deg,var(--champagne),var(--blush));padding:4rem 2rem 2.5rem;text-align:center;position:relative;overflow:hidden;}
+.page-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--raspberry) 0,var(--raspberry) 15px,var(--blossom) 15px,var(--blossom) 30px,var(--quartz) 30px,var(--quartz) 45px);}
+.page-h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:400;font-style:italic;color:var(--text);margin-bottom:0.5rem;}
+.page-sub{font-size:0.88rem;color:var(--text-mid);}
+
+/* SEARCH */
+.search-wrap{max-width:700px;margin:1.5rem auto 0;display:flex;gap:0.75rem;align-items:center;}
+.search-bar{flex:1;background:var(--surface);border:1.5px solid var(--blossom);border-radius:50px;padding:0.75rem 1.4rem;display:flex;align-items:center;gap:0.6rem;box-shadow:var(--shadow);transition:border-color 0.2s;}
+.search-bar:focus-within{border-color:var(--accent);}
+.search-bar input{flex:1;border:none;outline:none;font-family:inherit;font-size:0.88rem;color:var(--text);background:transparent;}
+
+/* CHIPS */
+.filters-area{max-width:900px;margin:1.2rem auto 0;padding:0 2rem;}
+.filters-row{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;}
+.filter-label{font-size:0.75rem;color:var(--text-soft);font-weight:500;margin-right:0.3rem;}
+.chip{padding:0.35rem 1rem;border-radius:50px;font-size:0.78rem;font-weight:500;border:1.5px solid var(--blossom);background:var(--surface);color:var(--text-mid);cursor:pointer;transition:all 0.18s;font-family:inherit;}
+.chip:hover,.chip.active{background:var(--accent);color:white;border-color:var(--accent);}
+.sort-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;align-items:center;}
+
+/* MAP CTA */
+.map-cta-bar{max-width:900px;margin:1.2rem auto 0;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;}
+.results-count{font-size:0.82rem;color:var(--text-soft);}
+.btn-map{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 1.2rem;border-radius:50px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:0.82rem;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.18s;}
+.btn-map:hover{background:var(--accent);color:white;}
+
+/* PROFILES GRID */
+.profiles-area{max-width:1000px;margin:2rem auto;padding:0 2rem 4rem;}
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;}
+.pcard{background:var(--surface);border:1px solid var(--blush);border-radius:20px;overflow:hidden;box-shadow:0 2px 16px rgba(196,54,112,0.07);transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);}
+.pcard-avatar{height:170px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden;}
+.pcard-avatar-bg1{background:linear-gradient(135deg,var(--blush),var(--blossom));}
+.pcard-avatar-bg2{background:linear-gradient(135deg,var(--milk),var(--wheat));}
+.pcard-avatar-bg3{background:linear-gradient(135deg,var(--quartz),var(--azalea) 80%);}
+.pcard-avatar-bg4{background:linear-gradient(135deg,var(--champagne),var(--salmon));}
+.pcard-certified{position:absolute;top:8px;right:8px;background:var(--accent);color:white;font-size:0.62rem;font-weight:700;letter-spacing:0.08em;padding:0.2rem 0.55rem;border-radius:50px;text-transform:uppercase;}
+.pcard-like{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.85);border:none;display:flex;align-items:center;justify-content:center;font-size:0.9rem;cursor:pointer;transition:all 0.18s;}
+.pcard-like:hover{background:white;transform:scale(1.1);}
+.pcard-body{padding:1rem;}
+.pcard-pseudo{font-size:0.7rem;color:var(--text-soft);margin-bottom:0.2rem;}
+.pcard-name{font-weight:600;font-size:0.95rem;color:var(--text);}
+.pcard-cat{font-size:0.72rem;color:var(--accent);font-weight:500;margin-top:0.2rem;}
+.pcard-sub{font-size:0.7rem;color:var(--text-soft);}
+.pcard-loc{font-size:0.74rem;color:var(--text-mid);margin-top:0.4rem;}
+.pcard-stars{display:flex;align-items:center;gap:0.25rem;margin-top:0.45rem;}
+.pcard-stars .stars{color:var(--sunset);font-size:0.78rem;}
+.pcard-stars .rating{font-size:0.72rem;color:var(--text-soft);}
+.pcard-footer{padding:0.75rem 1rem;border-top:1px solid var(--blush);}
+.btn-contact{width:100%;padding:0.5rem;border-radius:50px;background:var(--accent);color:white;border:none;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.18s;}
+.btn-contact:hover{background:#a82d5e;}
+
+/* MAP OVERLAY */
+.map-overlay{display:none;position:fixed;inset:0;z-index:800;background:rgba(42,21,32,0.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:2rem;}
+.map-overlay.open{display:flex;}
+.map-box{background:var(--surface);border-radius:24px;width:100%;max-width:700px;box-shadow:var(--shadow-lg);overflow:hidden;}
+.map-box-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--blush);display:flex;align-items:center;justify-content:space-between;}
+.map-box-header h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;}
+.map-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-mid);}
+.map-body{padding:1.5rem;}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.75rem;}
+.map-pin{background:var(--champagne);border:1px solid var(--blossom);border-radius:12px;padding:0.75rem 1rem;text-align:center;}
+.map-pin-city{font-weight:600;font-size:0.88rem;}
+.map-pin-count{font-size:0.75rem;color:var(--text-soft);margin-top:0.2rem;}
+.map-pin-icon{font-size:1.4rem;margin-bottom:0.4rem;}
+
+/* FORUM */
+.forum-layout{max-width:800px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+.forum-notice{background:linear-gradient(135deg,var(--champagne),var(--blush));border:1px solid var(--blossom);border-radius:14px;padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;font-size:0.82rem;color:var(--text-mid);}
+.new-post-card{background:var(--surface);border:1px solid var(--blossom);border-radius:20px;padding:1.5rem;margin-bottom:2rem;box-shadow:var(--shadow);}
+.new-post-card h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:var(--text);margin-bottom:1.1rem;}
+.form-input{width:100%;padding:0.7rem 1rem;border:1.5px solid var(--blush);border-radius:var(--rs);font-family:inherit;font-size:0.88rem;color:var(--text);background:var(--champagne);outline:none;margin-bottom:0.7rem;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-textarea{min-height:100px;resize:vertical;}
+.form-select{appearance:none;cursor:pointer;}
+.form-row{display:flex;gap:0.6rem;justify-content:flex-end;}
+.btn-primary{padding:0.55rem 1.4rem;border-radius:50px;background:var(--accent);color:white;border:none;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.18s;}
+.btn-primary:hover{background:#a82d5e;transform:translateY(-1px);}
+.btn-ghost{padding:0.55rem 1.2rem;border-radius:50px;background:transparent;color:var(--text-mid);border:1.5px solid var(--blossom);font-size:0.85rem;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.18s;}
+.btn-ghost:hover{background:var(--blush);}
+.forum-post{background:var(--surface);border:1px solid var(--blush);border-radius:18px;padding:1.4rem;margin-bottom:1rem;transition:box-shadow 0.2s;box-shadow:0 2px 12px rgba(196,54,112,0.06);}
+.forum-post:hover{box-shadow:var(--shadow);}
+.fp-header{display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.8rem;}
+.fp-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:linear-gradient(135deg,var(--blush),var(--blossom));}
+.fp-meta{flex:1;}
+.fp-author{font-weight:600;font-size:0.88rem;}
+.fp-time{font-size:0.72rem;color:var(--text-soft);margin-top:0.1rem;}
+.fp-tag{font-size:0.7rem;padding:0.2rem 0.65rem;border-radius:50px;background:var(--blush);color:var(--accent);font-weight:600;flex-shrink:0;}
+.fp-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:500;color:var(--text);margin-bottom:0.5rem;}
+.fp-body{font-size:0.85rem;color:var(--text-mid);line-height:1.68;}
+.fp-footer{display:flex;gap:1rem;margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--blush);}
+.fp-action{background:none;border:none;font-size:0.8rem;color:var(--text-soft);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:0.3rem;transition:color 0.18s;padding:0;}
+.fp-action:hover{color:var(--accent);}
+.replies{margin-top:1rem;padding-left:1.5rem;border-left:2px solid var(--blush);display:none;}
+.replies.open{display:block;}
+.reply{padding:0.75rem 0;border-bottom:1px solid var(--blush);}
+.reply:last-child{border-bottom:none;}
+.reply-header{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.4rem;}
+.reply-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--quartz),var(--blossom));display:flex;align-items:center;justify-content:center;font-size:0.8rem;}
+.reply-author{font-weight:600;font-size:0.8rem;}
+.reply-time{font-size:0.7rem;color:var(--text-soft);}
+.reply-body{font-size:0.82rem;color:var(--text-mid);line-height:1.6;}
+.reply-input{display:flex;gap:0.5rem;margin-top:0.75rem;}
+.reply-input input{flex:1;padding:0.5rem 0.9rem;border:1.5px solid var(--blush);border-radius:50px;font-family:inherit;font-size:0.8rem;outline:none;background:var(--champagne);color:var(--text);}
+.reply-input input:focus{border-color:var(--accent);}
+.reply-send{padding:0.5rem 1rem;border-radius:50px;background:var(--accent);color:white;border:none;font-size:0.78rem;cursor:pointer;font-family:inherit;font-weight:600;}
+
+/* FICHES */
+.fiches-layout{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+.fiches-hero{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:2.5rem;}
+.fiche-cta-card{border-radius:20px;padding:2rem;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;text-align:center;border:1.5px solid transparent;}
+.fiche-cta-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.fiche-cta-card.write{background:linear-gradient(135deg,var(--accent),var(--azalea));color:white;}
+.fiche-cta-card.search-card{background:var(--surface);border-color:var(--blossom);color:var(--text);}
+.fiche-cta-icon{font-size:2.5rem;margin-bottom:0.8rem;}
+.fiche-cta-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;margin-bottom:0.4rem;}
+.fiche-cta-sub{font-size:0.82rem;opacity:0.85;line-height:1.5;}
+.fiches-upload-form{background:var(--surface);border:1px solid var(--blossom);border-radius:20px;padding:2rem;margin-bottom:2rem;display:none;}
+.fiches-upload-form.open{display:block;}
+.upload-zone{border:2px dashed var(--blossom);border-radius:14px;padding:2.5rem;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--champagne);}
+.upload-zone:hover{border-color:var(--accent);background:var(--blush);}
+.upload-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+.upload-text{font-size:0.88rem;color:var(--text-mid);}
+.upload-formats{font-size:0.75rem;color:var(--text-soft);margin-top:0.4rem;}
+.upload-form-fields{margin-top:1.2rem;display:flex;flex-direction:column;gap:0.7rem;}
+.fiches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem;}
+.fiche-card{background:var(--surface);border:1px solid var(--blush);border-radius:16px;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;}
+.fiche-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+.fiche-card-top{height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;}
+.fiche-card-top-1{background:linear-gradient(135deg,var(--blush),var(--quartz));}
+.fiche-card-top-2{background:linear-gradient(135deg,var(--champagne),var(--wheat));}
+.fiche-card-top-3{background:linear-gradient(135deg,var(--milk),var(--blossom));}
+.fiche-card-top-4{background:linear-gradient(135deg,var(--quartz),var(--azalea) 90%);}
+.fiche-card-author{position:absolute;bottom:8px;right:8px;background:rgba(255,255,255,0.85);border-radius:50px;font-size:0.68rem;color:var(--text-mid);padding:0.15rem 0.5rem;font-weight:500;}
+.fiche-card-body{padding:1rem;}
+.fiche-card-cat{font-size:0.7rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;}
+.fiche-card-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--text);margin-top:0.2rem;}
+.fiche-card-desc{font-size:0.78rem;color:var(--text-mid);margin-top:0.4rem;line-height:1.5;}
+.fiche-card-footer{padding:0.6rem 1rem;border-top:1px solid var(--blush);display:flex;justify-content:space-between;align-items:center;}
+.fiche-card-views{font-size:0.72rem;color:var(--text-soft);}
+.fiche-card-dl{background:none;border:none;color:var(--accent);font-size:0.78rem;cursor:pointer;font-family:inherit;font-weight:500;}
+
+/* ORGANISATION */
+.org-layout{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+.org-locked{background:linear-gradient(135deg,var(--champagne),var(--blush));border:1px solid var(--blossom);border-radius:20px;padding:3rem;text-align:center;margin-bottom:2rem;}
+.org-locked-icon{font-size:2.5rem;margin-bottom:1rem;}
+.org-locked h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;color:var(--text);margin-bottom:0.5rem;}
+.org-locked p{font-size:0.88rem;color:var(--text-mid);margin-bottom:1.5rem;}
+.calendar-widget{background:var(--surface);border:1px solid var(--blossom);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);}
+.cal-top{background:linear-gradient(135deg,var(--accent),var(--azalea));padding:1.2rem 1.5rem;color:white;display:flex;align-items:center;justify-content:space-between;}
+.cal-top-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;}
+.cal-nav-btns{display:flex;gap:0.3rem;}
+.cal-nav-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;color:white;font-size:0.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.18s;}
+.cal-nav-btn:hover{background:rgba(255,255,255,0.35);}
+.cal-grid-wrap{padding:1.2rem;}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:0.4rem;}
+.cal-wd{text-align:center;font-size:0.7rem;color:var(--text-soft);font-weight:600;padding:0.3rem;text-transform:uppercase;letter-spacing:0.05em;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:0.82rem;border-radius:50%;cursor:pointer;transition:all 0.15s;color:var(--text);border:none;background:none;font-family:inherit;position:relative;}
+.cal-day:hover{background:var(--blush);}
+.cal-day.today{background:var(--accent);color:white;font-weight:700;}
+.cal-day.selected{background:var(--blossom);color:var(--text);font-weight:600;}
+.cal-day.other-m{color:var(--text-soft);opacity:0.5;}
+.cal-day.has-ev::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent);}
+.cal-side{padding:0 1.2rem 1.2rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.cal-events-list h4,.add-event-form h4{font-size:0.8rem;font-weight:600;color:var(--text);margin-bottom:0.6rem;}
+.cal-event-item{background:var(--champagne);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:0.5rem 0.75rem;margin-bottom:0.5rem;}
+.cal-event-time{font-size:0.7rem;color:var(--accent);font-weight:600;}
+.cal-event-name{font-size:0.8rem;color:var(--text);}
+.add-event-form input,.add-event-form select{width:100%;margin-bottom:0.5rem;padding:0.55rem 0.8rem;border:1.5px solid var(--blush);border-radius:8px;font-family:inherit;font-size:0.8rem;color:var(--text);background:var(--champagne);outline:none;}
+.add-event-form input:focus,.add-event-form select:focus{border-color:var(--accent);}
+.share-toggle{display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:var(--text-mid);margin-bottom:0.5rem;}
+.toggle-sw{position:relative;width:36px;height:20px;background:var(--blossom);border-radius:50px;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+.toggle-sw.on{background:var(--accent);}
+.toggle-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:white;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.toggle-sw.on .toggle-knob{transform:translateX(16px);}
+
+/* MON PROFIL */
+.profil-layout{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+.profil-tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--blush);border-radius:14px;overflow:hidden;margin-bottom:2rem;}
+.profil-tab{flex:1;padding:0.75rem;text-align:center;font-size:0.82rem;font-weight:500;color:var(--text-mid);cursor:pointer;border:none;background:none;font-family:inherit;border-right:1px solid var(--blush);transition:all 0.18s;}
+.profil-tab:last-child{border-right:none;}
+.profil-tab.active{background:var(--accent);color:white;}
+.profil-tab:hover:not(.active){background:var(--blush);}
+.profil-panel{display:none;}
+.profil-panel.active{display:block;}
+.profil-card-edit{background:var(--surface);border:1px solid var(--blossom);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);}
+.profil-cover{height:140px;position:relative;background:linear-gradient(135deg,var(--blush),var(--blossom),var(--quartz));display:flex;align-items:flex-end;}
+.profil-cover-stickers{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;font-size:1.5rem;opacity:0.4;pointer-events:none;}
+.profil-avatar-wrap{position:absolute;bottom:-40px;left:1.5rem;width:80px;height:80px;border-radius:50%;border:3px solid white;box-shadow:var(--shadow);background:linear-gradient(135deg,var(--blush),var(--blossom));display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;}
+.certified-badge{position:absolute;bottom:-20px;left:calc(1.5rem + 88px);background:var(--accent);color:white;font-size:0.6rem;font-weight:700;padding:0.18rem 0.5rem;border-radius:50px;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap;}
+.profil-body{padding:3rem 1.5rem 1.5rem;}
+.profil-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;}
+.form-group label{font-size:0.75rem;font-weight:600;color:var(--text-mid);}
+.form-group input,.form-group select,.form-group textarea{padding:0.6rem 0.9rem;border:1.5px solid var(--blush);border-radius:10px;font-family:inherit;font-size:0.85rem;color:var(--text);background:var(--champagne);outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.form-full{grid-column:1/-1;}
+.sticker-picker{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;}
+.sticker-btn{width:36px;height:36px;font-size:1.2rem;border-radius:8px;border:1.5px solid var(--blush);background:var(--champagne);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.sticker-btn:hover,.sticker-btn.picked{border-color:var(--accent);background:var(--blush);}
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.75rem;margin-top:0.75rem;}
+.portfolio-item{aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:2rem;border:1.5px dashed var(--blossom);transition:all 0.18s;}
+.portfolio-item:hover{border-color:var(--accent);transform:scale(1.02);}
+
+/* MESSAGES */
+.msg-layout{display:grid;grid-template-columns:260px 1fr;height:60vh;border:1px solid var(--blush);border-radius:16px;overflow:hidden;background:var(--surface);}
+.msg-contacts{border-right:1px solid var(--blush);overflow-y:auto;}
+.msg-contacts-header{padding:1rem;border-bottom:1px solid var(--blush);font-weight:600;font-size:0.88rem;}
+.msg-contact{display:flex;align-items:center;gap:0.6rem;padding:0.75rem 1rem;cursor:pointer;transition:background 0.15s;border-bottom:1px solid var(--blush);}
+.msg-contact:hover,.msg-contact.active{background:var(--blush);}
+.msg-contact-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blossom),var(--quartz));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.msg-contact-info{flex:1;min-width:0;}
+.msg-contact-name{font-weight:600;font-size:0.82rem;}
+.msg-contact-preview{font-size:0.72rem;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.unread-badge{background:var(--accent);color:white;font-size:0.65rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.msg-chat{display:flex;flex-direction:column;}
+.msg-chat-header{padding:0.75rem 1rem;border-bottom:1px solid var(--blush);display:flex;align-items:center;gap:0.6rem;}
+.msg-chat-header .chat-name{font-weight:600;font-size:0.88rem;}
+.msg-chat-header .chat-status{font-size:0.7rem;color:#4CAF50;}
+.msg-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;scroll-behavior:smooth;}
+.bubble-wrap{display:flex;gap:0.4rem;align-items:flex-end;}
+.bubble-wrap.mine{flex-direction:row-reverse;}
+.bubble-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--blush),var(--blossom));display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;}
+.bubble{max-width:70%;padding:0.55rem 0.9rem;border-radius:16px;font-size:0.82rem;line-height:1.5;}
+.bubble.theirs{background:var(--champagne);color:var(--text);border-radius:4px 16px 16px 16px;}
+.bubble.mine{background:var(--accent);color:white;border-radius:16px 16px 4px 16px;}
+.msg-input-bar{padding:0.75rem 1rem;border-top:1px solid var(--blush);display:flex;gap:0.6rem;}
+.msg-input-bar input{flex:1;padding:0.55rem 1rem;border:1.5px solid var(--blush);border-radius:50px;font-family:inherit;font-size:0.82rem;outline:none;background:var(--champagne);color:var(--text);}
+.msg-input-bar input:focus{border-color:var(--accent);}
+.msg-send{width:36px;height:36px;border-radius:50%;background:var(--accent);color:white;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.18s;}
+.msg-send:hover{background:#a82d5e;transform:scale(1.05);}
+
+/* FAVORIS */
+.favoris-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;}
+.fav-card{background:var(--champagne);border:1px solid var(--blush);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.2s;}
+.fav-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.fav-av{height:100px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:linear-gradient(135deg,var(--blush),var(--blossom));}
+.fav-info{padding:0.75rem;}
+.fav-name{font-weight:600;font-size:0.85rem;}
+.fav-role{font-size:0.72rem;color:var(--accent);}
+
+/* LEGAL */
+.legal-page{max-width:760px;margin:0 auto;padding:3rem 2rem 5rem;}
+.legal-page h2{font-family:'Cormorant Garamond',serif;font-size:2rem;font-style:italic;color:var(--text);margin-bottom:0.5rem;}
+.legal-page .lead{color:var(--text-mid);font-size:0.9rem;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--blush);}
+.legal-page h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;color:var(--accent);margin:1.8rem 0 0.6rem;}
+.legal-page p,.legal-page li{font-size:0.87rem;color:var(--text-mid);line-height:1.8;}
+.legal-page ul{padding-left:1.5rem;margin:0.5rem 0;}
+.legal-contact{margin-top:2rem;background:var(--champagne);border:1px solid var(--blush);border-radius:14px;padding:1.2rem 1.5rem;font-size:0.85rem;color:var(--text-mid);}
+.legal-contact a{color:var(--accent);text-decoration:none;font-weight:500;}
+
+/* AUTH MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:850;background:rgba(42,21,32,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.5rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:24px;width:100%;max-width:480px;box-shadow:var(--shadow-lg);overflow:hidden;animation:fadeUp 0.25s ease;}
+.modal-header{padding:1.4rem 1.5rem;border-bottom:1px solid var(--blush);display:flex;align-items:center;justify-content:space-between;}
+.modal-header h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--text);}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-soft);}
+.modal-body{padding:1.5rem;}
+.auth-tabs{display:flex;background:var(--champagne);border-radius:50px;padding:3px;margin-bottom:1.5rem;}
+.auth-tab{flex:1;padding:0.5rem;text-align:center;border-radius:50px;font-size:0.82rem;font-weight:500;color:var(--text-mid);cursor:pointer;border:none;background:none;font-family:inherit;transition:all 0.18s;}
+.auth-tab.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow);}
+.auth-form{display:none;}
+.auth-form.active{display:block;}
+.auth-field{margin-bottom:0.75rem;}
+.auth-field label{font-size:0.75rem;font-weight:600;color:var(--text-mid);display:block;margin-bottom:0.3rem;}
+.auth-field input,.auth-field select{width:100%;padding:0.65rem 1rem;border:1.5px solid var(--blush);border-radius:10px;font-family:inherit;font-size:0.85rem;color:var(--text);background:var(--champagne);outline:none;transition:border-color 0.2s;}
+.auth-field input:focus,.auth-field select:focus{border-color:var(--accent);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:1100;background:var(--accent);color:white;padding:0.8rem 1.6rem;border-radius:50px;font-size:0.85rem;font-weight:500;box-shadow:var(--shadow-lg);opacity:0;transition:all 0.3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+@media(max-width:640px){
+  .profil-edit-grid,.cal-side,.fiches-hero,.msg-layout{grid-template-columns:1fr;}
+  .msg-contacts{display:none;}
+  .hero-logo-box{padding:1.5rem 2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- HAMBURGER -->
+<button class="hamburger-btn" id="hamburger" onclick="toggleDrawer()">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">Bloom by Elise</div>
+    <div class="drawer-tagline">✦ Là où la créativité rencontre l'opportunité ✦</div>
+  </div>
+  <nav class="drawer-nav">
+    <a onclick="goTo('accueil')" id="nav-accueil" class="active"><span style="width:20px;text-align:center">🏠</span>Accueil</a>
+    <a onclick="goTo('profils')" id="nav-profils"><span style="width:20px;text-align:center">👤</span>Profils</a>
+    <a onclick="goTo('forum')" id="nav-forum"><span style="width:20px;text-align:center">💬</span>Forum</a>
+    <a onclick="goTo('fiches')" id="nav-fiches"><span style="width:20px;text-align:center">📄</span>Fiches</a>
+    <a onclick="goTo('organisation')" id="nav-organisation"><span style="width:20px;text-align:center">📅</span>Organisation</a>
+    <a onclick="goTo('monprofil')" id="nav-monprofil"><span style="width:20px;text-align:center">🌸</span>Mon Profil</a>
+  </nav>
+  <div class="drawer-divider"></div>
+  <div class="drawer-footer">
+    <button class="drawer-footer-link" onclick="goTo('cgu')">Conditions Générales d'Utilisation</button>
+    <button class="drawer-footer-link" onclick="goTo('presentation')">Présentation de la plateforme</button>
+    <div class="drawer-contact">Contact : <a href="mailto:bloombyelise@yahoo.com">bloombyelise@yahoo.com</a></div>
+  </div>
+</div>
+
+<!-- PAGE ACCUEIL -->
+<div class="page active" id="page-accueil">
+  <div class="hero">
+    <div class="hero-stripe"></div>
+    <div class="aura-orb aura-1"></div>
+    <div class="aura-orb aura-2"></div>
+    <div class="aura-orb aura-3"></div>
+    <div class="hero-deco a">✦</div>
+    <div class="hero-deco b">❋</div>
+    <div class="hero-logo-box">
+      <div class="hero-brand">Bloom by Elise</div>
+      <div class="hero-tagline">— Là où la créativité rencontre l'opportunité —</div>
+    </div>
+    <div class="hero-welcome">
+      <p>Nous espérons sincèrement que cette expérience vous permettra de <strong>découvrir de nouvelles choses</strong> et de finaliser vos projets personnels grâce à notre système de forum de discussion.</p>
+      <p>Pour en profiter, le formulaire ainsi que les instructions d'admission se réfèrent à l'onglet <strong>« Mon Profil »</strong> dans le menu déroulant.</p>
+      <p>Cette expérience vous permettra de <strong>créer & de renforcer les liens</strong> avec des créateurs émergents, d'<strong>enrichir vos portfolios</strong>, de <strong>partager votre expérience</strong> & de <strong>vous démarquer</strong>.</p>
+    </div>
+    <div class="scroll-hint"><span>Découvrir</span><div class="scroll-hint-dot"></div></div>
+  </div>
+
+  <div class="cats-section">
+    <div style="text-align:center;margin-bottom:2.5rem;">
+      <div class="section-eyebrow">Les domaines</div>
+      <div class="section-title">5 univers de création</div>
+    </div>
+    <div class="cats-grid">
+      <div class="cat-card" onclick="goTo('profils')"><div class="cat-header"><div class="cat-num">1</div><div class="cat-title">La création de l'univers</div></div><div class="cat-subs"><span class="cat-sub">Direction artistique</span><span class="cat-sub">Stylisme</span><span class="cat-sub">Modélisme</span><span class="cat-sub">Design textile</span><span class="cat-sub">Prototypes</span></div></div>
+      <div class="cat-card" onclick="goTo('profils')"><div class="cat-header"><div class="cat-num">2</div><div class="cat-title">La production de pièces</div></div><div class="cat-subs"><span class="cat-sub">Design accessoires</span><span class="cat-sub">Chaussures</span><span class="cat-sub">Bijoux</span><span class="cat-sub">Joaillerie</span><span class="cat-sub">Maroquinerie</span></div></div>
+      <div class="cat-card" onclick="goTo('profils')"><div class="cat-header"><div class="cat-num">3</div><div class="cat-title">La construction des looks</div></div><div class="cat-subs"><span class="cat-sub">Make-up</span><span class="cat-sub">Coiffure</span><span class="cat-sub">Wig maker</span><span class="cat-sub">Prothèses ongulaires</span></div></div>
+      <div class="cat-card" onclick="goTo('profils')"><div class="cat-header"><div class="cat-num">4</div><div class="cat-title">La production visuelle</div></div><div class="cat-subs"><span class="cat-sub">Photographie mode</span><span class="cat-sub">Vidéaste</span><span class="cat-sub">Scénographie</span><span class="cat-sub">Direction de show</span><span class="cat-sub">Mannequinat</span></div></div>
+      <div class="cat-card" onclick="goTo('profils')"><div class="cat-header"><div class="cat-num">5</div><div class="cat-title">Communication & Diffusion</div></div><div class="cat-subs"><span class="cat-sub">Communication</span><span class="cat-sub">Critique</span><span class="cat-sub">Presse</span><span class="cat-sub">Création de contenu</span><span class="cat-sub">Marketing</span></div></div>
+    </div>
+  </div>
+
+  <div class="valeurs-section">
+    <div class="section-eyebrow">Notre mission</div>
+    <div class="section-title">Créer. Partager. Grandir.</div>
+    <div class="valeurs-grid">
+      <div class="valeur-card"><div class="valeur-icon">🤝</div><div class="valeur-title">L'entraide</div><div class="valeur-text">Des collaborations bénévoles fondées sur le partage de compétences et la bienveillance mutuelle.</div></div>
+      <div class="valeur-card"><div class="valeur-icon">✨</div><div class="valeur-title">L'émergence</div><div class="valeur-text">Une plateforme pensée pour les créatifs en devenir, qui souhaitent se faire une place dans la mode.</div></div>
+      <div class="valeur-card"><div class="valeur-icon">📸</div><div class="valeur-title">Le portfolio</div><div class="valeur-text">Chaque collaboration est une chance d'enrichir son book et de construire une identité créative forte.</div></div>
+      <div class="valeur-card"><div class="valeur-icon">🌸</div><div class="valeur-title">La communauté</div><div class="valeur-text">Un réseau de créatifs passionnés, accessibles, inclusifs, qui font grandir la mode autrement.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE PROFILS -->
+<div class="page" id="page-profils">
+  <div class="page-header">
+    <div class="section-eyebrow">La communauté</div>
+    <div class="page-h2">Les créatifs de Bloom</div>
+    <div class="page-sub">Trouvez votre prochain·e collaborateur·rice</div>
+    <div class="search-wrap"><div class="search-bar"><span>🔍</span><input type="text" id="profiles-search" placeholder="Nom, pseudo, catégorie, ville…" oninput="renderProfiles()"></div></div>
+  </div>
+  <div class="filters-area">
+    <div class="filters-row" id="cat-filters">
+      <span class="filter-label">Catégorie :</span>
+      <button class="chip active" onclick="setCatFilter('Tous',this)">Tous</button>
+      <button class="chip" onclick="setCatFilter('Univers',this)">🎨 Univers</button>
+      <button class="chip" onclick="setCatFilter('Production',this)">🪡 Production</button>
+      <button class="chip" onclick="setCatFilter('Looks',this)">💄 Looks</button>
+      <button class="chip" onclick="setCatFilter('Visuel',this)">📷 Visuel</button>
+      <button class="chip" onclick="setCatFilter('Communication',this)">📢 Comm.</button>
+    </div>
+    <div class="sort-row">
+      <span class="filter-label">Trier par :</span>
+      <button class="chip active" onclick="setSortFilter('note',this)">⭐ Note</button>
+      <button class="chip" onclick="setSortFilter('exp',this)">🏅 Expériences</button>
+      <button class="chip" onclick="setSortFilter('ville',this)">📍 Ville</button>
+    </div>
+  </div>
+  <div class="map-cta-bar">
+    <div class="results-count" id="profiles-count"></div>
+    <button class="btn-map" onclick="document.getElementById('map-overlay').classList.add('open')">🗺️ Accéder à la carte</button>
+  </div>
+  <div class="profiles-area"><div class="profiles-grid" id="profiles-grid"></div></div>
+</div>
+
+<!-- MAP -->
+<div class="map-overlay" id="map-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="map-box">
+    <div class="map-box-header"><h3>Carte des créatifs</h3><button class="map-close" onclick="document.getElementById('map-overlay').classList.remove('open')">✕</button></div>
+    <div class="map-body">
+      <p style="font-size:0.83rem;color:var(--text-mid);margin-bottom:1rem;">Retrouvez les créatifs par ville pour des collaborations en présentiel.</p>
+      <div class="map-grid">
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Paris</div><div class="map-pin-count">4 créatifs</div></div>
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Lyon</div><div class="map-pin-count">2 créatifs</div></div>
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Bordeaux</div><div class="map-pin-count">2 créatifs</div></div>
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Marseille</div><div class="map-pin-count">1 créatif</div></div>
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Nantes</div><div class="map-pin-count">1 créatif</div></div>
+        <div class="map-pin"><div class="map-pin-icon">📍</div><div class="map-pin-city">Toulouse</div><div class="map-pin-count">1 créatif</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE FORUM -->
+<div class="page" id="page-forum">
+  <div class="page-header">
+    <div class="section-eyebrow">Échanges</div>
+    <div class="page-h2">Forum</div>
+    <div class="page-sub">Posez vos questions, partagez vos expériences</div>
+  </div>
+  <div class="forum-layout">
+    <div class="forum-notice"><span style="font-size:1.1rem;flex-shrink:0">💡</span><span>Le forum est ouvert à tous en lecture. Pour écrire, <strong style="color:var(--accent);cursor:pointer" onclick="openAuthModal()">connectez-vous</strong>.</span></div>
+    <div class="new-post-card">
+      <h3>✦ Nouveau sujet</h3>
+      <select class="form-input form-select" id="forum-cat"><option value="">— Catégorie —</option><option>💡 Conseils & astuces</option><option>📷 Technique & pratique</option><option>🤝 Recherche de collaboration</option><option>🎉 Partage de projet</option><option>❓ Questions générales</option></select>
+      <input class="form-input" type="text" id="forum-title" placeholder="Titre de votre sujet…">
+      <textarea class="form-input form-textarea" id="forum-body" placeholder="Développez votre pensée…"></textarea>
+      <div class="form-row"><button class="btn-ghost" onclick="document.getElementById('forum-title').value='';document.getElementById('forum-body').value=''">Annuler</button><button class="btn-primary" onclick="addForumPost()">Publier ✦</button></div>
+    </div>
+    <div id="forum-posts-list"></div>
+  </div>
+</div>
+
+<!-- PAGE FICHES -->
+<div class="page" id="page-fiches">
+  <div class="page-header">
+    <div class="section-eyebrow">Savoir partagé</div>
+    <div class="page-h2">Fiches & ressources</div>
+    <div class="page-sub">Des fiches créées par la communauté, pour la communauté</div>
+  </div>
+  <div class="fiches-layout">
+    <div class="fiches-hero">
+      <div class="fiche-cta-card write" onclick="toggleUploadForm()"><div class="fiche-cta-icon">✍️</div><div class="fiche-cta-title">Rédiger une fiche</div><div class="fiche-cta-sub">Partagez votre expertise. Elise valide avant publication.</div></div>
+      <div class="fiche-cta-card search-card" onclick="document.getElementById('fiches-search-input').focus()"><div class="fiche-cta-icon">🔍</div><div class="fiche-cta-title">Rechercher une fiche</div><div class="fiche-cta-sub">Par catégorie, sous-catégorie ou mots-clés.</div></div>
+    </div>
+    <div class="fiches-upload-form" id="fiches-upload-form">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;margin-bottom:1rem;color:var(--text)">✦ Soumettre une fiche</h3>
+      <div class="upload-zone" onclick="showToast('Import disponible dans la version finale 🌸')"><div class="upload-icon">📎</div><div class="upload-text">Cliquez pour importer votre fiche</div><div class="upload-formats">PDF, JPG, PNG, DOCX · 10 Mo max</div></div>
+      <div class="upload-form-fields">
+        <input class="form-input" type="text" placeholder="Titre de la fiche">
+        <select class="form-input form-select"><option>— Catégorie —</option><option>Création de l'univers</option><option>Production de pièces</option><option>Construction des looks</option><option>Production visuelle</option><option>Communication & Diffusion</option></select>
+        <input class="form-input" type="text" placeholder="Sous-catégorie">
+        <textarea class="form-input form-textarea" placeholder="Description courte…" style="min-height:70px"></textarea>
+        <div class="form-row"><button class="btn-ghost" onclick="toggleUploadForm()">Annuler</button><button class="btn-primary" onclick="submitFiche()">Envoyer à Elise ✦</button></div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.2rem;">
+      <div class="search-bar" style="max-width:500px;margin-bottom:0.75rem"><span>🔍</span><input type="text" id="fiches-search-input" placeholder="Mot-clé, catégorie…" oninput="renderFiches()" style="flex:1;border:none;outline:none;font-family:inherit;font-size:0.88rem;color:var(--text);background:transparent"></div>
+      <div class="filters-row">
+        <button class="chip active" onclick="setFicheFilter('Toutes',this)">Toutes</button>
+        <button class="chip" onclick="setFicheFilter('Univers',this)">Univers</button>
+        <button class="chip" onclick="setFicheFilter('Production',this)">Production</button>
+        <button class="chip" onclick="setFicheFilter('Looks',this)">Looks</button>
+        <button class="chip" onclick="setFicheFilter('Visuel',this)">Visuel</button>
+        <button class="chip" onclick="setFicheFilter('Communication',this)">Comm.</button>
+      </div>
+    </div>
+    <div class="fiches-grid" id="fiches-grid"></div>
+  </div>
+</div>
+
+<!-- PAGE ORGANISATION -->
+<div class="page" id="page-organisation">
+  <div class="page-header">
+    <div class="section-eyebrow">Agenda personnel</div>
+    <div class="page-h2">Organisation</div>
+    <div class="page-sub">Gérez vos rendez-vous créatifs</div>
+  </div>
+  <div class="org-layout">
+    <div class="org-locked" id="org-locked">
+      <div class="org-locked-icon">🔐</div>
+      <h3>Espace personnel</h3>
+      <p>Connectez-vous pour accéder à votre agenda et organiser vos shootings, défilés et collaborations.</p>
+      <button class="btn-primary" onclick="openAuthModal()">Se connecter / S'inscrire</button>
+    </div>
+    <div class="calendar-widget" id="org-calendar" style="display:none">
+      <div class="cal-top">
+        <div class="cal-top-title" id="org-cal-title">Juin 2026</div>
+        <div class="cal-nav-btns">
+          <button class="cal-nav-btn" onclick="orgChangeMonth(-1)">‹</button>
+          <button class="cal-nav-btn" onclick="orgChangeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-grid-wrap">
+        <div class="cal-weekdays"><div class="cal-wd">Lu</div><div class="cal-wd">Ma</div><div class="cal-wd">Me</div><div class="cal-wd">Je</div><div class="cal-wd">Ve</div><div class="cal-wd">Sa</div><div class="cal-wd">Di</div></div>
+        <div class="cal-days" id="org-cal-days"></div>
+      </div>
+      <div class="cal-side">
+        <div class="cal-events-list"><h4>Événements — <span id="org-cal-day-label">Aujourd'hui</span></h4><div id="org-events-list"></div></div>
+        <div class="add-event-form">
+          <h4>+ Ajouter</h4>
+          <input type="text" id="org-event-title" placeholder="Ex: Shooting mode">
+          <input type="time" id="org-event-time">
+          <select id="org-event-type"><option>Shooting</option><option>Défilé</option><option>Réunion créative</option><option>Atelier</option><option>Autre</option></select>
+          <div class="share-toggle"><div class="toggle-sw" id="share-toggle" onclick="toggleShare()"><div class="toggle-knob"></div></div><span>Partager avec des collaborateurs</span></div>
+          <button class="btn-primary" style="width:100%;border-radius:8px" onclick="addOrgEvent()">Ajouter ✦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE MON PROFIL -->
+<div class="page" id="page-monprofil">
+  <div class="page-header">
+    <div class="section-eyebrow">Mon espace</div>
+    <div class="page-h2">Mon Profil</div>
+  </div>
+  <div class="profil-layout">
+    <div class="profil-tabs">
+      <button class="profil-tab active" onclick="switchProfilTab('fiche',0)">🌸 Ma fiche</button>
+      <button class="profil-tab" onclick="switchProfilTab('messages',1)">✉️ Messages</button>
+      <button class="profil-tab" onclick="switchProfilTab('favoris',2)">❤️ Favoris</button>
+    </div>
+    <!-- FICHE -->
+    <div class="profil-panel active" id="profil-panel-fiche">
+      <div class="profil-card-edit">
+        <div class="profil-cover">
+          <div class="profil-cover-stickers" id="cover-stickers">🌸 ✦ 🎀 ⭐ 🌹 ✦ 💫</div>
+          <div class="profil-avatar-wrap" onclick="showToast('Photo de profil — version finale 🌸')">🌸</div>
+          <div class="certified-badge">✦ Bloom by Elise</div>
+        </div>
+        <div class="profil-body">
+          <div class="profil-edit-grid">
+            <div class="form-group"><label>Prénom</label><input type="text" value="Elise"></div>
+            <div class="form-group"><label>Nom</label><input type="text" value="Dupont"></div>
+            <div class="form-group"><label>Pseudo</label><input type="text" value="@bloombyelise"></div>
+            <div class="form-group"><label>Genre</label><select><option>Femme</option><option>Homme</option><option>Non-binaire</option><option>Préfère ne pas préciser</option></select></div>
+            <div class="form-group"><label>Catégorie principale</label><select><option>Création de l'univers</option><option>Production de pièces</option><option>Construction des looks</option><option>Production visuelle</option><option>Communication & Diffusion</option></select></div>
+            <div class="form-group"><label>Sous-catégorie</label><select><option>Direction artistique</option><option>Stylisme</option><option>Make-up</option><option>Coiffure</option><option>Photographie mode</option><option>Mannequinat</option><option>Marketing</option></select></div>
+            <div class="form-group"><label>Style</label><input type="text" placeholder="Chic, Streetwear, Avant-garde…"></div>
+            <div class="form-group"><label>Ville</label><input type="text" placeholder="Paris"></div>
+            <div class="form-group form-full"><label>Bio</label><textarea style="min-height:80px" placeholder="Présentez-vous en quelques mots…"></textarea></div>
+            <div class="form-group form-full">
+              <label>Préférences de collaboration</label>
+              <div class="filters-row" style="margin-top:0.3rem">
+                <button class="chip active" onclick="this.classList.toggle('active')">📸 Shooting</button>
+                <button class="chip" onclick="this.classList.toggle('active')">👗 Défilé</button>
+                <button class="chip" onclick="this.classList.toggle('active')">🎬 Court-métrage</button>
+                <button class="chip" onclick="this.classList.toggle('active')">🎨 Éditorial</button>
+                <button class="chip" onclick="this.classList.toggle('active')">🌐 Digital</button>
+              </div>
+            </div>
+            <div class="form-group form-full">
+              <label>Stickers du profil</label>
+              <div class="sticker-picker">
+                <button class="sticker-btn picked" onclick="toggleSticker(this,'🌸')">🌸</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'✦')">✦</button>
+                <button class="sticker-btn picked" onclick="toggleSticker(this,'🎀')">🎀</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'⭐')">⭐</button>
+                <button class="sticker-btn picked" onclick="toggleSticker(this,'🌹')">🌹</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'💄')">💄</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'📷')">📷</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'🪡')">🪡</button>
+                <button class="sticker-btn picked" onclick="toggleSticker(this,'💫')">💫</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'🦋')">🦋</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'🌙')">🌙</button>
+                <button class="sticker-btn" onclick="toggleSticker(this,'🫧')">🫧</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem">
+            <div style="font-size:0.75rem;font-weight:600;color:var(--text-mid);margin-bottom:0.6rem">PORTFOLIO & CRÉATIONS</div>
+            <div class="portfolio-grid">
+              <div class="portfolio-item" style="border-style:dashed;color:var(--text-soft);font-size:1.5rem" onclick="showToast('Ajout photo — version finale 🌸')">＋</div>
+              <div class="portfolio-item" style="background:linear-gradient(135deg,var(--blush),var(--blossom))">🌸</div>
+              <div class="portfolio-item" style="background:linear-gradient(135deg,var(--milk),var(--wheat))">✦</div>
+              <div class="portfolio-item" style="background:linear-gradient(135deg,var(--quartz),var(--azalea))">🎀</div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.6rem">
+            <button class="btn-ghost" onclick="showToast('Modifications annulées')">Annuler</button>
+            <button class="btn-primary" onclick="showToast('Profil sauvegardé 🌸')">Sauvegarder ✦</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- MESSAGES -->
+    <div class="profil-panel" id="profil-panel-messages">
+      <div class="msg-layout">
+        <div class="msg-contacts">
+          <div class="msg-contacts-header">✉️ Messages</div>
+          <div class="msg-contact active" onclick="selectMsgContact(this,'Sofia B.','🌹',true)"><div class="msg-contact-av">🌹</div><div class="msg-contact-info"><div class="msg-contact-name">Sofia B.</div><div class="msg-contact-preview">Super idée pour le shooting !</div></div><div class="unread-badge">2</div></div>
+          <div class="msg-contact" onclick="selectMsgContact(this,'Léa M.','🌸',false)"><div class="msg-contact-av">🌸</div><div class="msg-contact-info"><div class="msg-contact-name">Léa M.</div><div class="msg-contact-preview">Merci pour les retours !</div></div></div>
+          <div class="msg-contact" onclick="selectMsgContact(this,'Camille R.','💄',true)"><div class="msg-contact-av">💄</div><div class="msg-contact-info"><div class="msg-contact-name">Camille R.</div><div class="msg-contact-preview">Tu as vu mon dernier book ?</div></div><div class="unread-badge">1</div></div>
+        </div>
+        <div class="msg-chat">
+          <div class="msg-chat-header"><div class="msg-contact-av" id="msg-chat-av">🌹</div><div><div class="chat-name" id="msg-chat-name">Sofia B.</div><div class="chat-status" id="msg-chat-status">En ligne</div></div></div>
+          <div class="msg-messages" id="msg-messages">
+            <div class="bubble-wrap theirs"><div class="bubble-av">🌹</div><div class="bubble theirs">Coucou ! J'ai adoré ton profil 🌸</div></div>
+            <div class="bubble-wrap mine"><div class="bubble mine">Merci ! Disponible pour une collab ?</div><div class="bubble-av">🌸</div></div>
+            <div class="bubble-wrap theirs"><div class="bubble-av">🌹</div><div class="bubble theirs">Super idée pour le shooting ! ✨</div></div>
+          </div>
+          <div class="msg-input-bar"><input type="text" id="msg-input" placeholder="Écrire un message…" onkeypress="if(event.key==='Enter')sendMsg()"><button class="msg-send" onclick="sendMsg()">➤</button></div>
+        </div>
+      </div>
+    </div>
+    <!-- FAVORIS -->
+    <div class="profil-panel" id="profil-panel-favoris">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:var(--text);margin-bottom:1.2rem">❤️ Mes favoris</h3>
+      <div class="favoris-grid" id="favoris-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CGU -->
+<div class="page" id="page-cgu">
+  <div class="page-header"><div class="page-h2">Conditions Générales d'Utilisation</div><div class="page-sub">Dernière mise à jour : Juin 2026</div></div>
+  <div class="legal-page">
+    <p class="lead">En accédant à Bloom by Elise, vous acceptez les présentes Conditions Générales d'Utilisation.</p>
+    <h3>1. Objet</h3><p>Bloom by Elise est une plateforme communautaire dédiée aux créatifs émergents du monde de la mode, favorisant les rencontres et collaborations bénévoles dans un esprit d'entraide.</p>
+    <h3>2. Accès et inscription</h3><p>La consultation des profils, du forum et des fiches est libre. Les fonctionnalités interactives (messagerie, publication) sont réservées aux membres inscrits gratuitement.</p>
+    <h3>3. Règles de la communauté</h3><p>Sont strictement interdits : contenus discriminatoires ou haineux, harcèlement, usurpation d'identité, utilisation commerciale non autorisée, sollicitations financières entre membres.</p>
+    <h3>4. Nature bénévole des collaborations</h3><p>Toutes les collaborations organisées via Bloom by Elise sont bénévoles. La plateforme ne peut être tenue responsable des engagements pris entre membres.</p>
+    <h3>5. Propriété intellectuelle</h3><p>Les contenus publiés restent la propriété de leurs auteurs. En les publiant, vous accordez à Bloom by Elise une licence non exclusive à des fins de promotion communautaire.</p>
+    <h3>6. Fiches & ressources</h3><p>Les fiches soumises sont transmises à Bloom by Elise pour validation avant mise en ligne. La plateforme se réserve le droit de refuser tout contenu ne respectant pas la charte éditoriale.</p>
+    <h3>7. Données personnelles</h3><p>Conformément au RGPD, vos données ne sont jamais vendues. Vous disposez d'un droit d'accès, de rectification et de suppression exerçable via l'adresse de contact.</p>
+    <h3>8. Contact</h3>
+    <div class="legal-contact">📩 <a href="mailto:bloombyelise@yahoo.com">bloombyelise@yahoo.com</a><br><span style="font-size:0.78rem;display:block;margin-top:0.3rem">Réponse sous 72h.</span></div>
+  </div>
+</div>
+
+<!-- PAGE PRÉSENTATION -->
+<div class="page" id="page-presentation">
+  <div class="page-header"><div class="section-eyebrow">Qui sommes-nous</div><div class="page-h2">La plateforme</div></div>
+  <div class="legal-page">
+    <h3>À propos d'Elise</h3>
+    <p>Moi, c'est Elise — passionnée de mode depuis le plus jeune âge. Mon objectif est de la rendre accessible et compréhensible à un public plus large, en dévoilant ma passion à travers un univers qui m'est propre. La mode est un langage, une forme d'expression, un art à part entière que je souhaite partager avec le plus grand nombre.</p>
+    <h3>La vision</h3>
+    <p>Bloom by Elise est née d'un constat simple : le monde de la mode est vaste, exigeant, et souvent difficile d'accès pour les créatifs émergents. Trouver des collaborateurs de confiance, constituer un portfolio, acquérir de l'expérience sans réseau établi — autant de défis que cette plateforme résout.</p>
+    <p>Notre mission : créer un espace où les talents en devenir se rencontrent, s'entraident et grandissent ensemble, dans un cadre bienveillant et stimulant.</p>
+    <h3>Ce que nous proposons</h3>
+    <ul>
+      <li>Un annuaire de créatifs organisé par domaine (5 catégories, 20+ sous-catégories)</li>
+      <li>Un forum d'échanges ouvert à toute la communauté</li>
+      <li>Des fiches ressources co-créées et validées par Elise</li>
+      <li>Un agenda personnel avec partage collaboratif</li>
+      <li>Une messagerie privée pour organiser vos collaborations</li>
+    </ul>
+    <h3>Nos valeurs</h3>
+    <p><strong>Bienveillance.</strong> Chaque interaction est guidée par le respect et l'encouragement. <strong>Accessibilité.</strong> La mode dans toute sa diversité. <strong>Créativité.</strong> Parce que les meilleures choses naissent quand des esprits différents se rencontrent.</p>
+    <div class="legal-contact">💌 <a href="mailto:bloombyelise@yahoo.com">bloombyelise@yahoo.com</a><br><span style="font-size:0.78rem;display:block;margin-top:0.3rem">Elise répond personnellement à chaque message.</span></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal">
+    <div class="modal-header"><h3>Bloom by Elise</h3><button class="modal-close" onclick="closeAuthModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">Se connecter</button>
+        <button class="auth-tab" id="auth-tab-signup" onclick="switchAuthTab('signup')">S'inscrire</button>
+      </div>
+      <div class="auth-form active" id="auth-login">
+        <div class="auth-field"><label>Email</label><input type="email" placeholder="ton@email.com"></div>
+        <div class="auth-field"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <button class="btn-primary" style="width:100%;border-radius:8px;padding:0.75rem;margin-top:0.5rem" onclick="fakeLogin()">Se connecter</button>
+      </div>
+      <div class="auth-form" id="auth-signup">
+        <div class="auth-field"><label>Prénom & Nom</label><input type="text" placeholder="Léa Martin"></div>
+        <div class="auth-field"><label>Pseudo</label><input type="text" placeholder="@monpseudo"></div>
+        <div class="auth-field"><label>Email</label><input type="email" placeholder="ton@email.com"></div>
+        <div class="auth-field"><label>Je suis…</label><select><option>Photographe mode</option><option>Mannequin</option><option>Styliste</option><option>Direction artistique</option><option>Make-up artist</option><option>Coiffeur·se</option><option>Vidéaste</option><option>Autre</option></select></div>
+        <div class="auth-field"><label>Mot de passe</label><input type="password" placeholder="••••••••"></div>
+        <button class="btn-primary" style="width:100%;border-radius:8px;padding:0.75rem;margin-top:0.5rem" onclick="fakeLogin()">Créer mon profil ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROFILES=[
+  {name:'Elise Dupont',pseudo:'@bloombyelise',emoji:'🌸',bg:'pcard-avatar-bg1',cat:'Communication & Diffusion',sub:'Direction de plateforme',city:'Paris',note:5,exp:8,certified:true},
+  {name:'Sofia Beaumont',pseudo:'@sofiab',emoji:'🌹',bg:'pcard-avatar-bg3',cat:'Production visuelle',sub:'Mannequinat',city:'Lyon',note:4.8,exp:5,certified:false},
+  {name:'Léa Martin',pseudo:'@leamtn',emoji:'📷',bg:'pcard-avatar-bg1',cat:'Production visuelle',sub:'Photographie mode',city:'Paris',note:4.9,exp:7,certified:false},
+  {name:'Camille Roux',pseudo:'@camillerx',emoji:'💄',bg:'pcard-avatar-bg2',cat:'Construction des looks',sub:'Make-up',city:'Bordeaux',note:4.7,exp:4,certified:false},
+  {name:'Jade Tissot',pseudo:'@jadestyle',emoji:'🎨',bg:'pcard-avatar-bg4',cat:"Création de l'univers",sub:'Stylisme',city:'Marseille',note:4.6,exp:3,certified:false},
+  {name:'Nina Laurent',pseudo:'@ninalrt',emoji:'🌺',bg:'pcard-avatar-bg1',cat:'Production de pièces',sub:'Bijoux',city:'Nantes',note:4.5,exp:2,certified:false},
+  {name:'Élodie Morin',pseudo:'@elodiem',emoji:'✨',bg:'pcard-avatar-bg3',cat:'Production visuelle',sub:'Mannequinat',city:'Toulouse',note:4.4,exp:3,certified:false},
+  {name:'Manon Klein',pseudo:'@manonk',emoji:'🎬',bg:'pcard-avatar-bg2',cat:'Production visuelle',sub:'Vidéaste',city:'Strasbourg',note:4.7,exp:4,certified:false},
+  {name:'Priya Sharma',pseudo:'@priyasty',emoji:'🌙',bg:'pcard-avatar-bg4',cat:'Construction des looks',sub:'Coiffure',city:'Paris',note:4.8,exp:6,certified:false},
+  {name:'Chloé Bertrand',pseudo:'@chloebrtd',emoji:'🦋',bg:'pcard-avatar-bg1',cat:"Création de l'univers",sub:'Direction artistique',city:'Bordeaux',note:4.9,exp:5,certified:false},
+  {name:'Inès Dupuis',pseudo:'@inesdup',emoji:'🪡',bg:'pcard-avatar-bg2',cat:'Production de pièces',sub:'Maroquinerie',city:'Paris',note:4.6,exp:3,certified:false},
+  {name:'Rose Favre',pseudo:'@rosefav',emoji:'🌷',bg:'pcard-avatar-bg3',cat:'Communication & Diffusion',sub:'Création de contenu',city:'Lyon',note:4.5,exp:2,certified:false},
+];
+const FICHES=[
+  {emoji:'📐',bg:'fiche-card-top-1',cat:"Création de l'univers",title:'Les bases du moodboard',desc:'Composer un moodboard cohérent pour votre direction artistique.',author:'@chloebrtd',views:'234'},
+  {emoji:'💄',bg:'fiche-card-top-2',cat:'Construction des looks',title:'Make-up éditorial : les essentiels',desc:'Les techniques clés pour un maquillage d\'impact en shooting.',author:'@camillerx',views:'187'},
+  {emoji:'📷',bg:'fiche-card-top-3',cat:'Production visuelle',title:'Lumière naturelle en photo mode',desc:'Maîtriser la golden hour et la lumière diffuse.',author:'@leamtn',views:'312'},
+  {emoji:'🪡',bg:'fiche-card-top-4',cat:'Production de pièces',title:'Choisir ses matières',desc:'Guide des tissus pour un projet de confection débutant.',author:'@jadestyle',views:'98'},
+  {emoji:'📱',bg:'fiche-card-top-1',cat:'Communication & Diffusion',title:'Identité visuelle cohérente',desc:'Du logo aux couleurs de marque — les fondamentaux du branding.',author:'@rosefav',views:'156'},
+  {emoji:'💍',bg:'fiche-card-top-2',cat:'Production de pièces',title:'Initiation à la création de bijoux',desc:'Outils, matériaux et premières techniques.',author:'@ninalrt',views:'121'},
+];
+let forumPosts=[
+  {author:'Elise Dupont',pseudo:'@bloombyelise',emoji:'🌸',cat:'💡 Conseils & astuces',title:'Bienvenue sur le forum Bloom by Elise !',body:"Ici, c'est votre espace d'expression. Posez vos questions, partagez vos expériences, proposez des collaborations. Soyez bienveillant·es 🌸",likes:24,replies:[{author:'Sofia B.',emoji:'🌹',time:'Il y a 2h',body:"Trop hâte d'échanger avec vous tous !"},{author:'Léa M.',emoji:'📷',time:'Il y a 1h',body:'Super initiative Elise 💕'}]},
+  {author:'Léa Martin',pseudo:'@leamtn',emoji:'📷',cat:'🤝 Recherche de collaboration',title:'Cherche mannequin pour shooting éditorial — Paris',body:'Shooting mode éditorial à Paris fin juin. Tons pastels, lumière naturelle. Cherche mannequin disponible, débutant·e bienvenu·e. TFP.',likes:12,replies:[]},
+  {author:'Camille Roux',pseudo:'@camillerx',emoji:'💄',cat:'💡 Conseils & astuces',title:'Mes 5 produits indispensables pour un make-up longue durée',body:'Après des dizaines de shootings, voici ma sélection : primer longue durée, fond de teint transfer-proof, fixateur flou…',likes:31,replies:[{author:'Priya S.',emoji:'🌙',time:'Il y a 3h',body:'Super utile ! Tu recommandes quel primer ?'}]},
+];
+let likedProfiles=[],catFilter='Tous',sortFilter='note',ficheFilter='Toutes',loggedIn=false,shareOn=false;
+let orgDate=new Date(2026,5,1),orgSelected=new Date().getDate();
+let orgEvents={'2026-6-18':[{time:'10h00',name:'Shooting éditorial',type:'Shooting'}],'2026-6-25':[{time:'14h00',name:'Défilé école de mode',type:'Défilé'}]};
+let selectedStickers=['🌸','🎀','🌹','💫'];
+
+function toggleDrawer(){document.getElementById('hamburger').classList.toggle('open');document.getElementById('drawer').classList.toggle('open');document.getElementById('drawer-overlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('hamburger').classList.remove('open');document.getElementById('drawer').classList.remove('open');document.getElementById('drawer-overlay').classList.remove('open');}
+function goTo(page){closeDrawer();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.drawer-nav a').forEach(a=>a.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');const n=document.getElementById('nav-'+page);if(n)n.classList.add('active');window.scrollTo(0,0);if(page==='profils')renderProfiles();if(page==='forum')renderForum();if(page==='fiches')renderFiches();if(page==='organisation')renderOrgCal();if(page==='monprofil')renderFavoris();}
+
+function renderProfiles(){const q=(document.getElementById('profiles-search')?.value||'').toLowerCase();let data=[...PROFILES];const catMap={Univers:'Création',Production:'Production',Looks:'looks',Visuel:'visuelle',Communication:'Communication'};if(catFilter!=='Tous'){const kw=(catMap[catFilter]||catFilter).toLowerCase();data=data.filter(p=>p.cat.toLowerCase().includes(kw));}if(q)data=data.filter(p=>p.name.toLowerCase().includes(q)||p.pseudo.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.city.toLowerCase().includes(q));if(sortFilter==='note')data.sort((a,b)=>b.note-a.note);else if(sortFilter==='exp')data.sort((a,b)=>b.exp-a.exp);else data.sort((a,b)=>a.city.localeCompare(b.city));const el=document.getElementById('profiles-count');if(el)el.textContent=data.length+' profil'+(data.length!==1?'s':'')+' affiché'+(data.length!==1?'s':'');const grid=document.getElementById('profiles-grid');if(!grid)return;grid.innerHTML=data.map(p=>`<div class="pcard"><div class="pcard-avatar ${p.bg}"><span style="font-size:3rem">${p.emoji}</span>${p.certified?'<div class="pcard-certified">✦ Certifié</div>':''}<button class="pcard-like${likedProfiles.includes(p.pseudo)?' liked':''}" onclick="toggleLike('${p.pseudo}',this)">❤️</button></div><div class="pcard-body"><div class="pcard-pseudo">${p.pseudo}</div><div class="pcard-name">${p.name}</div><div class="pcard-cat">${p.cat}</div><div class="pcard-sub">${p.sub}</div><div class="pcard-loc">📍 ${p.city}</div><div class="pcard-stars"><span class="stars">${'★'.repeat(Math.floor(p.note))}${'☆'.repeat(5-Math.floor(p.note))}</span><span class="rating">${p.note} · ${p.exp} collab${p.exp>1?'s':''}</span></div></div><div class="pcard-footer"><button class="btn-contact" onclick="contactProfile('${p.name}')">Contacter</button></div></div>`).join('');}
+function toggleLike(pseudo,btn){if(!loggedIn){openAuthModal();return;}if(likedProfiles.includes(pseudo)){likedProfiles=likedProfiles.filter(p=>p!==pseudo);btn.classList.remove('liked');showToast('Retiré des favoris');}else{likedProfiles.push(pseudo);btn.classList.add('liked');showToast('Ajouté aux favoris 🌸');}renderFavoris();}
+function contactProfile(name){if(!loggedIn){openAuthModal();return;}goTo('monprofil');switchProfilTab('messages',1);showToast('Message à '+name+' 📬');}
+function setCatFilter(f,btn){catFilter=f;document.querySelectorAll('#cat-filters .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderProfiles();}
+function setSortFilter(f,btn){sortFilter=f;document.querySelectorAll('.sort-row .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderProfiles();}
+
+function renderForum(){const el=document.getElementById('forum-posts-list');if(!el)return;el.innerHTML=forumPosts.map((p,i)=>`<div class="forum-post"><div class="fp-header"><div class="fp-avatar">${p.emoji}</div><div class="fp-meta"><div class="fp-author">${p.author} <span style="color:var(--text-soft);font-weight:400">${p.pseudo}</span></div><div class="fp-time">Il y a ${i===0?'5h':i===1?'3h':'2h'}</div></div><span class="fp-tag">${p.cat}</span></div><div class="fp-title">${p.title}</div><div class="fp-body">${p.body}</div><div class="fp-footer"><button class="fp-action" onclick="likePost(${i},this)">♡ ${p.likes}</button><button class="fp-action" onclick="toggleReplies(${i})">💬 ${p.replies.length} réponse${p.replies.length!==1?'s':''}</button><button class="fp-action" onclick="showToast('Lien copié !')">⬆ Partager</button></div><div class="replies" id="replies-${i}">${p.replies.map(r=>`<div class="reply"><div class="reply-header"><div class="reply-avatar">${r.emoji}</div><div class="reply-author">${r.author}</div><div class="reply-time">${r.time}</div></div><div class="reply-body">${r.body}</div></div>`).join('')}<div class="reply-input"><input type="text" id="reply-input-${i}" placeholder="Répondre…"><button class="reply-send" onclick="addReply(${i})">Envoyer</button></div></div></div>`).join('');}
+function likePost(i,btn){forumPosts[i].likes++;btn.textContent='❤️ '+forumPosts[i].likes;}
+function toggleReplies(i){document.getElementById('replies-'+i).classList.toggle('open');}
+function addReply(i){if(!loggedIn){openAuthModal();return;}const inp=document.getElementById('reply-input-'+i);if(!inp.value.trim())return;forumPosts[i].replies.push({author:'Moi',emoji:'🌸',time:"À l'instant",body:inp.value.trim()});renderForum();showToast('Réponse publiée 🌸');}
+function addForumPost(){if(!loggedIn){openAuthModal();return;}const title=document.getElementById('forum-title').value.trim();const body=document.getElementById('forum-body').value.trim();const cat=document.getElementById('forum-cat').value;if(!title||!body){showToast('Remplis le titre et le message 🌸');return;}forumPosts.unshift({author:'Moi',pseudo:'@moi',emoji:'🌸',cat:cat||'❓ Questions générales',title,body,likes:0,replies:[]});document.getElementById('forum-title').value='';document.getElementById('forum-body').value='';renderForum();showToast('Sujet publié ! ✦');}
+
+function renderFiches(){const q=(document.getElementById('fiches-search-input')?.value||'').toLowerCase();const catMap={Univers:'Création',Production:'Production',Looks:'looks',Visuel:'visuelle',Communication:'Communication'};let data=FICHES.filter(f=>{const mc=ficheFilter==='Toutes'||f.cat.toLowerCase().includes((catMap[ficheFilter]||ficheFilter).toLowerCase());const mq=!q||f.title.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q)||f.desc.toLowerCase().includes(q);return mc&&mq;});const grid=document.getElementById('fiches-grid');if(!grid)return;grid.innerHTML=data.map(f=>`<div class="fiche-card"><div class="fiche-card-top ${f.bg}"><span>${f.emoji}</span><div class="fiche-card-author">${f.author}</div></div><div class="fiche-card-body"><div class="fiche-card-cat">${f.cat}</div><div class="fiche-card-title">${f.title}</div><div class="fiche-card-desc">${f.desc}</div></div><div class="fiche-card-footer"><span class="fiche-card-views">👁 ${f.views}</span><button class="fiche-card-dl" onclick="showToast('Consultation — version finale 🌸')">Consulter →</button></div></div>`).join('');}
+function setFicheFilter(f,btn){ficheFilter=f;document.querySelectorAll('#page-fiches .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderFiches();}
+function toggleUploadForm(){document.getElementById('fiches-upload-form').classList.toggle('open');}
+function submitFiche(){showToast('Fiche envoyée à bloombyelise@yahoo.com ✉️ En attente de validation.');toggleUploadForm();}
+
+function renderOrgCal(){const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];const el=document.getElementById('org-cal-title');if(el)el.textContent=months[orgDate.getMonth()]+' '+orgDate.getFullYear();const first=new Date(orgDate.getFullYear(),orgDate.getMonth(),1);const dim=new Date(orgDate.getFullYear(),orgDate.getMonth()+1,0).getDate();let sdow=first.getDay();sdow=sdow===0?6:sdow-1;const today=new Date();const grid=document.getElementById('org-cal-days');if(!grid)return;grid.innerHTML='';const prev=new Date(orgDate.getFullYear(),orgDate.getMonth(),0).getDate();for(let i=sdow-1;i>=0;i--){const b=document.createElement('button');b.className='cal-day other-m';b.textContent=prev-i;grid.appendChild(b);}for(let d=1;d<=dim;d++){const b=document.createElement('button');b.className='cal-day';b.textContent=d;const key=`${orgDate.getFullYear()}-${orgDate.getMonth()+1}-${d}`;if(orgEvents[key])b.classList.add('has-ev');if(d===today.getDate()&&orgDate.getMonth()===today.getMonth()&&orgDate.getFullYear()===today.getFullYear())b.classList.add('today');if(d===orgSelected)b.classList.add('selected');b.onclick=()=>{orgSelected=d;document.querySelectorAll('#org-cal-days .cal-day').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const lbl=document.getElementById('org-cal-day-label');if(lbl)lbl.textContent=d+' '+['Jan','Fév','Mar','Avr','Mai','Juin','Jul','Aoû','Sep','Oct','Nov','Déc'][orgDate.getMonth()];renderOrgEvents(key);};grid.appendChild(b);}renderOrgEvents(`${orgDate.getFullYear()}-${orgDate.getMonth()+1}-${orgSelected}`);}
+function renderOrgEvents(key){const evs=orgEvents[key]||[];const list=document.getElementById('org-events-list');if(!list)return;list.innerHTML=evs.length===0?'<div style="font-size:0.8rem;color:var(--text-soft);font-style:italic">Aucun événement</div>':evs.map(e=>`<div class="cal-event-item"><div class="cal-event-time">${e.time}</div><div class="cal-event-name">${e.name}</div></div>`).join('');}
+function orgChangeMonth(dir){orgDate.setMonth(orgDate.getMonth()+dir);renderOrgCal();}
+function addOrgEvent(){const t=document.getElementById('org-event-title').value.trim();const time=document.getElementById('org-event-time').value||'Toute la journée';if(!t){showToast('Ajoute un titre 🌸');return;}const key=`${orgDate.getFullYear()}-${orgDate.getMonth()+1}-${orgSelected}`;if(!orgEvents[key])orgEvents[key]=[];orgEvents[key].push({time,name:t});document.getElementById('org-event-title').value='';renderOrgCal();showToast('Événement ajouté 📅');}
+function toggleShare(){shareOn=!shareOn;document.getElementById('share-toggle').classList.toggle('on',shareOn);}
+
+function switchProfilTab(tab,idx){document.querySelectorAll('.profil-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.profil-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.profil-tab')[idx].classList.add('active');document.getElementById('profil-panel-'+tab).classList.add('active');}
+function renderFavoris(){const grid=document.getElementById('favoris-grid');if(!grid)return;const data=PROFILES.filter(p=>likedProfiles.includes(p.pseudo));grid.innerHTML=data.length===0?'<div style="color:var(--text-soft);font-size:0.88rem;font-style:italic">Aucun favori. Likez des profils pour les retrouver ici 🌸</div>':data.map(p=>`<div class="fav-card" onclick="goTo('profils')"><div class="fav-av">${p.emoji}</div><div class="fav-info"><div class="fav-name">${p.name}</div><div class="fav-role">${p.sub}</div></div></div>`).join('');}
+function toggleSticker(btn,s){btn.classList.toggle('picked');if(selectedStickers.includes(s))selectedStickers=selectedStickers.filter(x=>x!==s);else selectedStickers.push(s);const el=document.getElementById('cover-stickers');if(el)el.textContent=selectedStickers.join(' ✦ ');}
+
+function selectMsgContact(el,name,emoji,online){document.querySelectorAll('.msg-contact').forEach(c=>c.classList.remove('active'));el.classList.add('active');document.getElementById('msg-chat-av').textContent=emoji;document.getElementById('msg-chat-name').textContent=name;const s=document.getElementById('msg-chat-status');s.textContent=online?'En ligne':'Hors ligne';s.style.color=online?'#4CAF50':'var(--text-soft)';}
+function sendMsg(){const inp=document.getElementById('msg-input');if(!inp.value.trim())return;const msgs=document.getElementById('msg-messages');const d=document.createElement('div');d.className='bubble-wrap mine';d.innerHTML=`<div class="bubble mine">${inp.value}</div><div class="bubble-av">🌸</div>`;msgs.appendChild(d);inp.value='';msgs.scrollTop=msgs.scrollHeight;setTimeout(()=>{const r=document.createElement('div');r.className='bubble-wrap theirs';const av=document.getElementById('msg-chat-av').textContent;r.innerHTML=`<div class="bubble-av">${av}</div><div class="bubble theirs">Merci ! Je te réponds très vite 🌸</div>`;msgs.appendChild(r);msgs.scrollTop=msgs.scrollHeight;},1200);}
+
+function openAuthModal(){document.getElementById('auth-modal').classList.add('open');}
+function closeAuthModal(){document.getElementById('auth-modal').classList.remove('open');}
+function switchAuthTab(tab){document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));document.getElementById('auth-tab-'+tab).classList.add('active');document.getElementById('auth-'+tab).classList.add('active');}
+function fakeLogin(){loggedIn=true;closeAuthModal();document.getElementById('org-locked').style.display='none';document.getElementById('org-calendar').style.display='block';renderOrgCal();showToast('Bienvenue sur Bloom by Elise 🌸');}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+renderProfiles();renderForum();renderFiches();
+</script>
+</body>
+</html>
